@@ -146,7 +146,7 @@ const CAST = {
 R.emma.flow = function (q, i, x, y, X, Y) { const t = this.time, r = q.r[i], a = 13 * r * r + 5 * r; return [X + a * sin(y * .022 + t * 4.2) + .4 * a * sin(y * .05 + x * .02 + t * 7.3), Y + .7 * a * sin(x * .02 + y * .012 + t * 5)]; };
 
 /* ---------- drawing ---------- */
-const cv = $('gl'), ov = $('over'), gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: true, alpha: true, preserveDrawingBuffer: true }), o2 = ov.getContext('2d');
+const cv = $('gl'), ov = $('over'), GLO = { premultipliedAlpha: true, antialias: true, alpha: true, preserveDrawingBuffer: true }, gl2 = cv.getContext('webgl2', GLO), gl = gl2 || cv.getContext('webgl', GLO), o2 = ov.getContext('2d');
 const sh = (t, s) => { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(q)); return q; }, pr = gl.createProgram();
 gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p,u;attribute float e;varying vec2 v;varying float w;uniform vec4 c;void main(){v=u;w=e;gl_Position=vec4(p*c.xy+c.zw,0,1);}'));
 gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 v;varying float w;uniform sampler2D s;uniform float a;void main(){gl_FragColor=texture2D(s,v)*a*clamp(w*4.,0.,1.);}')); gl.linkProgram(pr); gl.useProgram(pr);
@@ -155,7 +155,7 @@ let ready = 0, total = 0;
 for (const r of Object.values(R)) for (const q of r.parts) {
   total++; const [x, y, w, h] = q.box, uv = new Float32Array(q.v.length * 2); q.v.forEach((v, i) => { uv[i * 2] = (v[0] - x) / w; uv[i * 2 + 1] = (v[1] - y) / h; });
   q.bu = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, q.bu); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW); q.bp = gl.createBuffer(); q.be = gl.createBuffer(); q.bi = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, q.bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(q.t), gl.STATIC_DRAW);
-  const im = new Image(); im.onload = () => { q.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, q.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); ready++; }; im.src = q.img;
+  const im = new Image(); im.onload = () => { q.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, q.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); if (gl2) gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl2 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); ready++; }; im.src = q.img;
 }
 function mesh(q, out, val, alpha) {
   if (!q.tex) return; gl.uniform1f(uA, alpha); gl.bindTexture(gl.TEXTURE_2D, q.tex); gl.bindBuffer(gl.ARRAY_BUFFER, q.bu); gl.vertexAttribPointer(aU, 2, gl.FLOAT, false, 0, 0);
@@ -165,10 +165,11 @@ function drawRig(r, fx, want) { for (const q of r.parts) if (!q.sprite && !q.hid
 function sprite(r, name, x, y, a, s, alpha) { const q = r.parts.find(q => q.name === name), [bx, by, w, h] = q.box, cx = bx + w / 2, cy = by + h / 2, o = new Float32Array(q.v.length * 2), c = cos(a) * s, n = sin(a) * s; q.v.forEach((v, i) => { const X = v[0] - cx, Y = v[1] - cy; o[i * 2] = x + X * c - Y * n; o[i * 2 + 1] = y + X * n + Y * c; }); mesh(q, o, q.val, alpha); }
 
 /* ---------- stage ---------- */
-const ORDER = ['emma', 'jacob', 'golan', 'peregrine'], STAR = Object.fromEntries(ORDER.map(k => [k, Object.keys(CAST[k].moves)[0]])), ALL = [85, 10, 2035, 1360];
+const ORDER = ['emma', 'jacob', 'golan', 'peregrine'], STAR = Object.fromEntries(ORDER.map(k => [k, Object.keys(CAST[k].moves)[0]])), ALL = [40, 10, 2035, 1360];
+const DROP = { emma: 0, jacob: 33, golan: 172, peregrine: 178 }, SHIFT = { emma: -45, jacob: -45, golan: 0, peregrine: 0 };
 let S = 1, DX = 0, DY = 0, who = 'all', showBones = false, clock = 0, paused = false; const V = [...ALL];
 const act = Object.fromEntries(ORDER.map((k, i) => [k, { cur: 'Idle', T: i * 1.3, from: null, mix: 1, last: { ...CAST[k].rest } }])), shown = () => who === 'all' ? ORDER : [who];
-function size() { const r = $('stage').getBoundingClientRect(), d = min(devicePixelRatio || 1, 2); for (const c of [cv, ov]) { c.width = max(1, r.width * d); c.height = max(1, r.height * d); } }
+function size() { const r = $('stage').getBoundingClientRect(), d = max(2, min(devicePixelRatio || 1, 3)); for (const c of [cv, ov]) { c.width = max(1, r.width * d); c.height = max(1, r.height * d); } }
 function camera(k) { const v = who === 'all' ? ALL : CAST[who].view; for (let i = 0; i < 4; i++) V[i] += (v[i] - V[i]) * k; S = min(cv.width / (V[2] - V[0]), cv.height / (V[3] - V[1])); DX = cv.width / 2 - (V[0] + V[2]) / 2 * S; DY = cv.height / 2 - (V[1] + V[3]) / 2 * S; }
 function play(k, n) { const a = act[k]; if (!CAST[k].moves[n]) return; const w = (a.last.wrot || 0) % TAU; a.from = { ...a.last }; if ('wrot' in a.from) a.from.wrot = w > PI ? w - TAU : w; a.mix = 0; a.cur = n; a.T = 0; ui(); }
 function step(dt) {
@@ -177,7 +178,7 @@ function step(dt) {
 }
 function draw() {
   gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform4f(uC, 2 * S / cv.width, -2 * S / cv.height, 2 * DX / cv.width - 1, 1 - 2 * DY / cv.height);
-  for (const k of shown()) { const C = CAST[k], p = act[k].last; C.place ? C.place(p, clock) : R[k].skin(); C.draw ? C.draw(p, clock) : drawRig(R[k]); }
+  for (const k of shown()) { const C = CAST[k], p = act[k].last; gl.uniform4f(uC, 2 * S / cv.width, -2 * S / cv.height, 2 * (DX + SHIFT[k] * S) / cv.width - 1, 1 - 2 * (DY + DROP[k] * S) / cv.height); C.place ? C.place(p, clock) : R[k].skin(); C.draw ? C.draw(p, clock) : drawRig(R[k]); }
   o2.clearRect(0, 0, ov.width, ov.height); if (!showBones) return;
   for (const k of shown()) for (const r of k === 'peregrine' ? [act[k].last.tw > .5 ? R.bird : R.peregrine] : [R[k]]) { const [s, ox, oy] = r.place, J = i => { const [x, y] = r.at(i, r.bones[i].x, r.bones[i].y); return [(x * s + ox) * S + DX, (y * s + oy) * S + DY]; };
     r.bones.forEach((b, i) => { if (b.p < 0 || /^(up|lo)\d/.test(b.n) || (b.n[0] === 'f' && k === 'emma' && !/^(foot|farm)/.test(b.n) && act.emma.last.fire < .2) || (/^(beam|shard)$/.test(b.n) && act.jacob.last.beam < .1)) return; const [x, y] = J(i), [X, Y] = J(b.p), l = hypot(x - X, y - Y) || 1, nx = -(y - Y) / l * 5 * S, ny = (x - X) / l * 5 * S, mx = X + (x - X) * .15, my = Y + (y - Y) * .15; o2.fillStyle = 'rgba(240,120,50,.55)'; o2.strokeStyle = '#fff'; o2.lineWidth = 1.2; if (r.bones[b.p].n !== 'root') { o2.beginPath(); o2.moveTo(X, Y); o2.lineTo(mx + nx, my + ny); o2.lineTo(x, y); o2.lineTo(mx - nx, my - ny); o2.closePath(); o2.fill(); o2.stroke(); } o2.fillStyle = '#d0632d'; o2.beginPath(); o2.arc(x, y, 4 * S, 0, TAU); o2.fill(); o2.stroke(); }); }
@@ -189,7 +190,7 @@ const pc = (v, a, b) => (100 * (v - a) / (b - a)).toFixed(2) + '%';
 let wait = 1.2, next = 0, seen = false, shownYet = false, prev = 0, acc = 0;
 for (const k of turn) {
   const h = CAST[k].hit, b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', CAST[k].title + ': ' + STAR[k].toLowerCase());
-  b.style.cssText = `left:${pc(h[0], ALL[0], ALL[2])};top:${pc(h[1], ALL[1], ALL[3])};width:${pc(h[2] - h[0], 0, ALL[2] - ALL[0])};height:${pc(h[3] - h[1], 0, ALL[3] - ALL[1])}`;
+  b.style.cssText = `left:${pc(h[0] + SHIFT[k], ALL[0], ALL[2])};top:${pc(h[1] + DROP[k], ALL[1], ALL[3])};width:${pc(h[2] - h[0], 0, ALL[2] - ALL[0])};height:${pc(h[3] - h[1], 0, ALL[3] - ALL[1])}`;
   b.onclick = () => { play(k, STAR[k]); wait = CAST[k].moves[STAR[k]].len + 3; next = turn.indexOf(k) + 1; }; stage.append(b);
 }
 size(); camera(1); for (let i = 0; i < 240; i++) step(1 / 120);

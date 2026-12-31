@@ -30,8 +30,6 @@ function shape(id, amp, k, fade) {
 }
 const heroFade = y => Math.max(0, Math.min(1, (1500 - y) / 500));
 const hero = shape('Hero wave', SWAY, 1, heroFade);
-const frame = shape('Wavy frame', 7, 2.2);
-const band = shape('Wavy band', 8, 2);
 
 // Vines: [x, y, angle, length, curl, root width]. They grow out, then breathe and sway.
 const seeds = [
@@ -127,7 +125,6 @@ function draw(t) {
     hero.el.setAttribute('d', d); $('clip').setAttribute('d', d);
     drawBranches(t); drawLines(t);
   }
-  for (const s of [frame, band]) if (still || seen(s.el)) s.el.setAttribute('d', s.build(t));
 }
 if (still) draw(0);
 else {
