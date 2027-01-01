@@ -11,10 +11,10 @@ const h = (tag, cls, html = '') => { const e = document.createElement(tag); if (
 const pic = (face, bg) => { const c = document.createElement('canvas'), d = document.createElement('canvas'); c.width = c.height = d.width = d.height = 128; const a = d.getContext('2d'); a.translate(64, 64); a.scale(44, 44); icon(a, face); const g = c.getContext('2d'); g.fillStyle = bg; g.beginPath(); g.arc(64, 64, 64, 0, TAU); g.fill(); g.drawImage(d, 0, 0); return c.toDataURL(); };
 const FACE_PIC = R.WHEEL.map(f => pic(f, COLORS[f.c])), PLANT_PIC = Object.fromEntries(SEATS.map(id => [id, Object.fromEntries(PLANTS.map(p => [p, paint(PIECES[id][p], 120, true).toDataURL()]))]));
 const face = kind => FACE_PIC[R.WHEEL.findIndex(f => f.kind === kind)];
-const POWER = { emma: 'Her fire lights the way: a 1-step spin can be 2.', jacob: 'He sees Hollows: the first one each day misses him.', peregrine: 'She keeps the loop: she holds her place when the day resets.', golan: 'He feeds the Hollows: he keeps any plant they take that he needs.' };
+const POWER = { emma: 'Ngọn lửa soi đường: quay được 1 bước thì có thể đi 2.', jacob: 'Nhìn thấy Hồn Rỗng: con đầu tiên mỗi ngày không hại được cậu.', peregrine: 'Người giữ vòng lặp: vẫn đứng nguyên chỗ khi ngày bắt đầu lại.', golan: 'Kẻ nuôi Hồn Rỗng: giữ lại cây chúng cướp được nếu ông còn thiếu.' };
 root.innerHTML = '';
-const stage = h('div', 'bg-stage'), canvas = h('canvas', 'bg-canvas'), seats = h('div', 'bg-seats'), panel = h('div', 'bg-panel'), say = h('p', 'bg-say'), acts = h('div', 'bg-acts'), help = h('button', 'bg-help', 'How to play'), sheet = h('div', 'bg-sheet'), flash = h('div', 'bg-flash');
-canvas.setAttribute('aria-hidden', 'true'); say.setAttribute('role', 'status'); help.type = 'button'; panel.append(say, acts); stage.append(canvas, flash, seats, panel, help, sheet); root.append(h('h2', 'bg-title', 'THE BOARD GAME'), stage);
+const stage = h('div', 'bg-stage'), canvas = h('canvas', 'bg-canvas'), seats = h('div', 'bg-seats'), panel = h('div', 'bg-panel'), say = h('p', 'bg-say'), acts = h('div', 'bg-acts'), help = h('button', 'bg-help', 'Cách chơi'), sheet = h('div', 'bg-sheet'), flash = h('div', 'bg-flash');
+canvas.setAttribute('aria-hidden', 'true'); say.setAttribute('role', 'status'); help.type = 'button'; panel.append(say, acts); stage.append(canvas, flash, seats, panel, help, sheet); root.append(h('div', 'bg-title', '<h2>TRÒ CHƠI CỜ BÀN</h2><p>Bàn cờ là chiếc đồng hồ bỏ túi của cô Peregrine, vẽ thành một khu vườn nhìn từ trên cao. Mỗi mảng màu trên vành đồng hồ ứng với một loài cây, còn các nhân vật đứng trên bàn như những tấm bìa cắt tay. Sắc cam, xanh lá và hồng tím nổi bật trên nền mận sẫm để người chơi luôn thấy rõ đường đi.</p>'), stage);
 const card = {}; for (const id of SEATS) { const c = card[id] = h('div', 'bg-seat', `<span class="bg-face" style="background-image:url(${url(`../img/t_${id}.webp`)})"></span><span class="bg-who"><b>${NAME[id]}</b><i></i></span><span class="bg-slots">${PLANTS.map(p => `<img data-p="${p}" src="${PLANT_PIC[id][p]}" alt="">`).join('')}</span>`); seats.append(c); }
 const button = (html, on, cls = '') => { const b = h('button', cls, html); b.type = 'button'; b.onclick = on; return b; };
 
@@ -99,52 +99,52 @@ const burst = (x, y, z, pow = 1) => run(1.5, t => { bits.forEach((m, i) => { con
 
 /* ---------- the turn ---------- */
 const plantWord = p => `<em class="c-${p}">${PLANT_NAME[p]}</em>`, you = id => G.p[id].human, A = id => `<b>${NAME[id]}</b>`;
-function show() { for (const id of SEATS) { const q = G.p[id], c = card[id]; c.classList.toggle('now', !G.winner && R.current(G) === id); c.querySelector('i').textContent = q.human ? (solo() ? 'You' : 'Player') : 'Computer'; for (const im of c.querySelectorAll('img')) im.classList.toggle('on', q.grown.includes(im.dataset.p)); c.setAttribute('aria-label', `${NAME[id]}: ${q.grown.map(p => PLANT_NAME[p]).join(', ') || 'nothing grown yet'}`); } }
+function show() { for (const id of SEATS) { const q = G.p[id], c = card[id]; c.classList.toggle('now', !G.winner && R.current(G) === id); c.querySelector('i').textContent = q.human ? (solo() ? 'Bạn' : 'Người chơi') : 'Máy'; for (const im of c.querySelectorAll('img')) im.classList.toggle('on', q.grown.includes(im.dataset.p)); c.setAttribute('aria-label', `${NAME[id]}: ${q.grown.map(p => PLANT_NAME[p]).join(', ') || 'chưa trồng được cây nào'}`); } }
 const solo = () => SEATS.filter(k => G.p[k].human).length === 1, tell = (s, img) => { say.innerHTML = (img ? `<img src="${img}" alt="">` : '') + `<span>${s}</span>`; };
 const act = (...b) => { const had = panel.contains(document.activeElement); acts.replaceChildren(...b); if (had && b[0]) b[0].focus({ preventScroll: true }); };
 let hot = null, beds = null;                                       // what may be tapped on the table right now
 async function choose(id, list) {
   hot = new Map(list.map(m => [m.hour, m])); for (const m of list) hours[m.hour].visible = true;
-  act(...list.map(m => button(m.wins ? '<b>Pass 12 and win</b>' : `<b>${m.d > 0 ? '+' : '−'}${Math.abs(m.d)}</b> ${G.p[id].grown.includes(R.plantAt(m.hour)) ? '<s>' + PLANT_NAME[R.plantAt(m.hour)] + '</s>' : plantWord(R.plantAt(m.hour))}`, () => answer(m), m.wins ? 'go' : 'opt')));
+  act(...list.map(m => button(m.wins ? '<b>Vượt số 12 và thắng</b>' : `<b>${m.d > 0 ? '+' : '−'}${Math.abs(m.d)}</b> ${G.p[id].grown.includes(R.plantAt(m.hour)) ? '<s>' + PLANT_NAME[R.plantAt(m.hour)] + '</s>' : plantWord(R.plantAt(m.hour))}`, () => answer(m), m.wins ? 'go' : 'opt')));
   try { return await wait(); } finally { hot = null; hours.forEach(m => { m.visible = false; }); act(); }
 }
 async function turn(own) {
   const id = R.current(G), me = you(id); show(); await coinTo(id); guard(own);
-  if (me) { tell(`${A(id)}, ${solo() ? 'your turn' : 'you are up'}. ${R.full(G.p[id]) ? 'Your garden is full: get past the crown at 12!' : 'Spin the wheel.'}`); act(button('Spin', () => answer(1), 'go')); await wait(); act(); } else tell(`${A(id)} spins…`);
+  if (me) { tell(`${A(id)}, đến lượt bạn. ${R.full(G.p[id]) ? 'Vườn đã đủ cây: hãy vượt qua núm đồng hồ ở số 12!' : 'Hãy quay vòng số.'}`); act(button('Quay', () => answer(1), 'go')); await wait(); act(); } else tell(`${A(id)} đang quay…`);
   const i = await whirl(!me); guard(own); const f = R.WHEEL[i], img = FACE_PIC[i]; G.spins++;
   if (f.kind === 'walk' || f.kind === 'clock') {
     const list = R.moves(G, id, f); let m = list[0];
-    tell(f.kind === 'walk' ? `${A(id)}: ${list.length > 1 ? '1 step, or 2 by firelight' : f.n + (f.n > 1 ? ' steps' : ' step')}.` : `${A(id)} winds the watch${me ? ': go up to 3 hours forward or back' : ''}.`, img);
+    tell(f.kind === 'walk' ? `${A(id)}: ${list.length > 1 ? '1 bước, hoặc 2 bước nhờ ánh lửa' : f.n + ' bước'}.` : `${A(id)} vặn đồng hồ${me ? ': tiến hoặc lùi tối đa 3 giờ' : ''}.`, img);
     if (list.length > 1) { if (me) m = await choose(id, list); else { await nap(.5); m = R.pick(G, id, list); } } else await nap(me ? .45 : .3); guard(own);
     const from = G.p[id].pos, r = R.move(G, id, m); await step(id, r.won ? 13 - from : m.d, from); guard(own);
     if (r.won) return win(id, own);
     await place(id, .16); guard(own);
-    if (r.grew) { tell(`${A(id)} grows a ${plantWord(r.plant)}.${R.full(G.p[id]) ? ' The garden is full!' : ''}`, img); await fly(id, r.plant, bed(id, r.plant)); show(); await nap(me ? .5 : .25); } else { tell(`${A(id)} already has a ${plantWord(r.plant)}.`, img); await nap(.55); }
+    if (r.grew) { tell(`${A(id)} trồng được một ${plantWord(r.plant)}.${R.full(G.p[id]) ? ' Vườn đã đủ cây!' : ''}`, img); await fly(id, r.plant, bed(id, r.plant)); show(); await nap(me ? .5 : .25); } else { tell(`${A(id)} đã có ${plantWord(r.plant)} rồi.`, img); await nap(.55); }
   } else if (f.kind === 'bomb') {
-    const left = R.BOMB_STEPS - G.bomb - 1, hit = R.bomb(G); tell(hit ? 'The bomb lands!' : `The bomb drops closer. ${left === 1 ? 'One more and the day starts again!' : left + ' more until the day starts again.'}`, img);
+    const left = R.BOMB_STEPS - G.bomb - 1, hit = R.bomb(G); tell(hit ? 'Bom rơi trúng rồi!' : `Quả bom rơi xuống gần hơn. ${left === 1 ? 'Thêm một nấc nữa là ngày bắt đầu lại!' : 'Còn ' + left + ' nấc nữa là ngày bắt đầu lại.'}`, img);
     const y = bombY, to = hit ? -.2 : DROP[G.bomb]; await run(hit ? .45 : .7, t => { bombY = y + (to - y) * (hit ? t * t : back(t)); }); guard(own);
     if (hit) {
       bombG.visible = false; if (!calm) { shake = 1; flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on'); } burst(0, .2, -2.6);
-      tell('<b>The loop resets.</b> Everyone runs home and loses their newest plant. Miss Peregrine keeps her place.', img);
+      tell('<b>Vòng lặp bắt đầu lại.</b> Mọi người chạy về nhà và mất cây mới trồng nhất. Cô Peregrine vẫn đứng nguyên chỗ.', img);
       await Promise.all(hit.flatMap(q => [q.from && q.id !== 'peregrine' ? home(q.id) : null, q.lost ? fly(q.id, q.lost, waitAt(q.id, q.lost), .9) : null]).filter(Boolean)); show(); await nap(1.3); guard(own); bombG.visible = true; await run(.6, t => { bombY = 7 + (DROP[0] - 7) * ease(t); });
     } else await nap(me ? .6 : .35);
   } else {
     const t = R.targets(G, id);
-    if (!t.length) { tell(`${A(id)} calls a Hollow, but no garden has anything to eat.`, img); await nap(.8); }
+    if (!t.length) { tell(`${A(id)} gọi Hồn Rỗng, nhưng chưa vườn nào có gì để ăn.`, img); await nap(.8); }
     else {
-      let k; if (me) { tell(`${A(id)}, send the Hollow: whose garden does it raid?`, img); beds = t; act(...t.map(q => button(`${NAME[q]} <small>${G.p[q].ward ? 'he may see it coming' : 'loses a ' + PLANT_NAME[G.p[q].grown.at(-1)]}</small>`, () => answer(q), 'opt'))); try { k = t.length > 1 || me ? await wait() : t[0]; } finally { beds = null; act(); } } else { tell(`${A(id)} calls a Hollow…`, img); await nap(.45); k = R.pickTarget(G, id, t); } guard(own);
+      let k; if (me) { tell(`${A(id)}, thả Hồn Rỗng: nó sẽ phá vườn của ai?`, img); beds = t; act(...t.map(q => button(`${NAME[q]} <small>${G.p[q].ward ? 'cậu ấy sẽ nhìn thấy nó' : 'mất ' + PLANT_NAME[G.p[q].grown.at(-1)]}</small>`, () => answer(q), 'opt'))); try { k = t.length > 1 || me ? await wait() : t[0]; } finally { beds = null; act(); } } else { tell(`${A(id)} gọi Hồn Rỗng…`, img); await nap(.45); k = R.pickTarget(G, id, t); } guard(own);
       const last = G.p[k].grown.at(-1), r = R.hollow(G, id, k), b = bed(k, last); arm.visible = true; arm.position.set(b.x + .75, 0, b.z + .25);
       await run(.55, q => { arm.scale.set(1, Math.max(.01, back(q)), 1); arm.rotation.z = .25 * Math.sin(q * 5); });
-      if (r.blocked) { tell(`${A('jacob')} sees the Hollow coming and drives it off.`, img); await run(.4, q => { arm.rotation.z = .12 * Math.sin(q * 40) * (1 - q); }); }
-      else { tell(`The Hollow takes ${id === k ? 'the' : ''} ${NAME[k]}’s ${plantWord(r.plant)}.`.replace('takes  ', 'takes ') + (r.kept ? ` ${A('golan')} plants one of his own!` : ''), img); await Promise.all([fly(k, r.plant, waitAt(k, r.plant)), r.kept ? fly('golan', r.plant, bed('golan', r.plant)) : null]); show(); }
+      if (r.blocked) { tell(`${A('jacob')} nhìn thấy Hồn Rỗng và đuổi nó đi.`, img); await run(.4, q => { arm.rotation.z = .12 * Math.sin(q * 40) * (1 - q); }); }
+      else { tell(`Hồn Rỗng cướp mất ${plantWord(r.plant)} của ${NAME[k]}.` + (r.kept ? ` ${A('golan')} đem về trồng trong vườn mình!` : ''), img); await Promise.all([fly(k, r.plant, waitAt(k, r.plant)), r.kept ? fly('golan', r.plant, bed('golan', r.plant)) : null]); show(); }
       await run(.4, q => { arm.scale.y = Math.max(.01, 1 - q); }); arm.visible = false; await nap(.35);
     }
   }
   guard(own); G.turn++;
 }
 async function win(id, own) {
-  show(); tell(`<b>${you(id) && solo() ? '' : NAME[id] + ' '}${you(id) && solo() ? '' : 'wins!'}${you(id) && solo() ? 'You win!' : ''}</b> The garden is grown and the loop is safe.`); const p = pawns[id], a = grab(p), b = new THREE.Vector3(CX, .02, -2.2);
-  await run(.6, t => { p.position.lerpVectors(a, b, ease(t)); p.position.y = Math.sin(t * Math.PI) * 1.2; }); guard(own); act(button('Play again', () => begin(SEATS.filter(k => G.p[k].human)), 'go'), button('Change players', setup, 'opt'));
+  show(); tell(`<b>${you(id) && solo() ? 'Bạn đã thắng!' : NAME[id] + ' chiến thắng!'}</b> Khu vườn đã lớn và vòng lặp được an toàn.`); const p = pawns[id], a = grab(p), b = new THREE.Vector3(CX, .02, -2.2);
+  await run(.6, t => { p.position.lerpVectors(a, b, ease(t)); p.position.y = Math.sin(t * Math.PI) * 1.2; }); guard(own); act(button('Chơi lại', () => begin(SEATS.filter(k => G.p[k].human)), 'go'), button('Đổi người chơi', setup, 'opt'));
   burst(CX, .6, -2.2, .8); await run(2.4, t => { p.position.y = Math.abs(Math.sin(t * Math.PI * 4)) * .5 * (1 - t); if (!calm) p.rotation.y = TAU * 2 * ease(t); });
 }
 function reset() {
@@ -160,15 +160,15 @@ async function begin(humans) {
 const chosen = new Set(['emma']);
 function setup() {
   reset(); G = R.newGame([]); stage.classList.remove('playing'); sheet.hidden = false; sheet.className = 'bg-sheet'; sheet.replaceChildren(h('div', 'bg-card')); const c = sheet.firstChild;
-  c.append(h('h3', '', 'The Time Loop'), h('p', '', 'Grow a bush, a small tree and a big tree in your garden. Then be the first to pass the crown at 12, before the bomb drops and the day starts again.'), h('p', 'bg-pick', 'Who are you? Pick more than one to share this screen.'));
-  const row = h('div', 'bg-cast'), go = button('Start the game', () => begin(SEATS.filter(k => chosen.has(k))), 'go');
+  c.append(h('h3', '', 'Vòng Lặp Thời Gian'), h('p', '', 'Hãy trồng một bụi cây, một cây nhỏ và một cây lớn trong vườn của bạn. Sau đó, hãy là người đầu tiên vượt qua núm đồng hồ ở số 12, trước khi bom rơi và ngày bắt đầu lại.'), h('p', 'bg-pick', 'Bạn là ai? Chọn nhiều nhân vật để chơi chung trên màn hình này.'));
+  const row = h('div', 'bg-cast'), go = button('Bắt đầu chơi', () => begin(SEATS.filter(k => chosen.has(k))), 'go');
   for (const id of SEATS) { const b = button(`<img src="${url(`../img/t_${id}.webp`)}" alt=""><b>${NAME[id]}</b><small>${POWER[id]}</small>`, () => { chosen.has(id) ? chosen.delete(id) : chosen.add(id); b.setAttribute('aria-pressed', chosen.has(id)); go.disabled = !chosen.size; }); b.setAttribute('aria-pressed', chosen.has(id)); row.append(b); }
   c.append(row, go);
 }
 help.onclick = () => {
   const old = [sheet.hidden, [...sheet.childNodes]], close = () => { sheet.replaceChildren(...old[1]); sheet.hidden = old[0]; help.hidden = false; help.focus({ preventScroll: true }); }; help.hidden = true; sheet.hidden = false;
-  const c = h('div', 'bg-card bg-rules', `<h3>How to play</h3><p>The board is Miss Peregrine’s pocket watch. The colour of each hour tells you what grows there: ${plantWord('bush')}, ${plantWord('small')} or ${plantWord('big')}.</p><ul><li><img src="${face('walk')}" alt=""><span><b>Footsteps.</b> Walk 1, 2 or 3 hours. Land on a plant you still need and it grows in your garden.</span></li><li><img src="${face('clock')}" alt=""><span><b>Clock.</b> Go up to 3 hours forward or back. You choose.</span></li><li><img src="${face('hollow')}" alt=""><span><b>Hollow.</b> Send it to eat someone’s newest plant.</span></li><li><img src="${face('bomb')}" alt=""><span><b>Bomb.</b> It drops one step. The fourth drop resets the loop: everyone runs home and loses their newest plant.</span></li></ul><p><b>To win:</b> grow all three, then be the first to pass the crown at 12.</p>`);
-  c.append(button('Got it', close, 'go')); sheet.replaceChildren(c); c.querySelector('.go').focus({ preventScroll: true });
+  const c = h('div', 'bg-card bg-rules', `<h3>Cách chơi</h3><p>Bàn cờ là chiếc đồng hồ bỏ túi của cô Peregrine. Màu của mỗi giờ cho biết ở đó mọc cây gì: ${plantWord('bush')}, ${plantWord('small')} hay ${plantWord('big')}.</p><ul><li><img src="${face('walk')}" alt=""><span><b>Dấu chân.</b> Đi 1, 2 hoặc 3 giờ. Dừng ở loài cây bạn còn thiếu thì cây ấy mọc trong vườn của bạn.</span></li><li><img src="${face('clock')}" alt=""><span><b>Đồng hồ.</b> Tiến hoặc lùi tối đa 3 giờ, tùy bạn chọn.</span></li><li><img src="${face('hollow')}" alt=""><span><b>Hồn Rỗng.</b> Thả nó đi ăn cây mới trồng nhất của một người.</span></li><li><img src="${face('bomb')}" alt=""><span><b>Bom.</b> Bom rơi xuống một nấc. Đến nấc thứ tư, vòng lặp bắt đầu lại: mọi người chạy về nhà và mất cây mới trồng nhất.</span></li></ul><p><b>Để thắng:</b> trồng đủ ba loại cây, rồi là người đầu tiên vượt qua núm đồng hồ ở số 12.</p>`);
+  c.append(button('Đã hiểu', close, 'go')); sheet.replaceChildren(c); c.querySelector('.go').focus({ preventScroll: true });
 };
 
 /* ---------- tapping the table ---------- */

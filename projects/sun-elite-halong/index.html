@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sun Elite Ha Long — Lobby Sculpture Concept · Chi Nghiem</title>
-  <meta name="description" content="Concept design by Chi Nghiem for the Sun Group office lobby in Ha Long: layered acrylic peaks, a lacquered blade and a golden pearl rising from a pool of light.">
+  <title>Sun Elite Ha Long · Chi Nghiem</title>
+  <meta name="description" content="Sun Elite Ha Long, decor concept design by Chi Nghiem.">
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../project.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
   {
@@ -17,33 +19,23 @@
   </script>
   <script type="module" src="js/main.js"></script>
 </head>
-<body>
-  <header class="site-header">
-    <a href="../../index.html" class="logo">Chi Nghiem</a>
-    <nav>
-      <a href="../../index.html#work">Work</a>
-      <a href="../../blog.html">Blog</a>
+<body class="case">
+  <header class="site-header" id="menu">
+    <a href="../../index.html" class="logo" aria-label="Chi Nghiem, home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 21c0-3 5-3 5 1 0 5-10 6-11-1C13 12 27 8 31 18c4 12-9 19-18 14" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round"/><circle cx="9.5" cy="9.5" r="4" fill="#d9482b"/></svg></a>
+    <nav aria-label="Main">
+      <a href="../../index.html#illustration">Illustration</a>
+      <a href="../../index.html#decor">Decor</a>
       <a href="../../index.html#about">About</a>
-      <a href="../../index.html#contact">Contact</a>
     </nav>
   </header>
-
-  <div class="project">
-    <section class="project-intro">
-      <p class="eyebrow"><a href="../../index.html#work">Work</a> / Decor Concept Design</p>
-      <h1>Sun Elite Ha Long</h1>
-      <p class="lede">Lobby sculpture concept for the Sun Group office in Ha Long.</p>
-      <ul class="meta-row">
-        <li><span>Client</span>Sun Group</li>
-        <li><span>Location</span>Ha Long, Quảng Ninh</li>
-        <li><span>Type</span>Lobby installation</li>
-        <li><span>Role</span>Concept design</li>
-      </ul>
-    </section>
-  </div>
-
-  <!-- 3D viewer ------------------------------------------------------------ -->
-  <section class="viewer" id="viewer" aria-label="Interactive 3D model">
+<main>
+<div class="screen photo" style="--bg:#2B5F7A;color:#fff"><img class="full" src="img/render-lobby.webp" alt="The sculpture in a sunlit lobby"><h1>SUN ELITE HA LONG<br>LOBBY SCULPTURE</h1></div>
+<div class="head"><h2>THE FIRST LINES</h2><p>A few white lines on black are enough to find the movement. Limestone peaks, waves and a long blade are drawn as one continuous gesture. The circle at the base holds everything like a shallow bowl of water.</p></div>
+<div class="row "><img src="img/line-1.webp" width="2000" height="1135" alt="First line study" loading="lazy" style="--r:1.7621"><img src="img/line-2.webp" width="2000" height="1135" alt="Second line study" loading="lazy" style="--r:1.7621"></div>
+<div class="head"><h2>THE LAYERS</h2><p>The mountains are cut into thin sheets and stacked with small gaps. Light passes through them, fading from white at the top to sea blue at the base. From the side they look like islands disappearing in mist.</p></div>
+<div class="row "><img src="img/layer-study.webp" width="2000" height="1648" alt="Study of the layered peaks" loading="lazy" style="--r:1.2136"><img src="img/layers.webp" width="2000" height="1288" alt="The separate slices" loading="lazy" style="--r:1.5528"></div>
+<div class="head"><h2>THE 3D MODEL</h2><p>The model brings the peaks, ribbons, blade and pearl together. White ribbons follow the path of the waves and lead the eye around. Turn it to see how the outline changes from every side.</p></div>
+<section class="viewer" id="viewer" aria-label="Interactive 3D model">
     <canvas id="scene"></canvas>
 
     <div class="loader" id="loader" role="status" aria-live="polite">
@@ -73,104 +65,16 @@
     <div class="toast" id="toast" aria-live="polite"></div>
     <div class="gui-host" id="gui"></div>
   </section>
-
-  <main class="project">
-    <!-- Placeholder copy: replace with Chi's own words. -->
-    <section id="description" class="split">
-      <h2>Project</h2>
-      <div>
-        <p>A centrepiece for the lobby of the Sun Elite Ha Long office. Layered acrylic peaks echo the limestone islands of Ha Long Bay, rising from a shallow pool of light. A lacquered blade rests on a river stone and carries a golden pearl, and white ribbons trace the movement of waves around the base.</p>
-        <p class="placeholder-note">Placeholder text. Replace with the final project description.</p>
-      </div>
-    </section>
-
-    <section id="process">
-      <h2>Design process</h2>
-      <ol class="process">
-        <li>
-          <span class="step">01</span>
-          <h3>Research &amp; moodboard</h3>
-          <p>Placeholder: brief, site visit, references from Ha Long Bay's karst landscape and the client's brand.</p>
-        </li>
-        <li>
-          <span class="step">02</span>
-          <h3>Sketch &amp; silhouette</h3>
-          <p>Placeholder: early sketches of the peak outlines, the blade and how people move around the piece.</p>
-        </li>
-        <li>
-          <span class="step">03</span>
-          <h3>Layered slices</h3>
-          <p>Placeholder: splitting each peak into stacked acrylic sheets with a gradient from white to sea blue.</p>
-        </li>
-        <li>
-          <span class="step">04</span>
-          <h3>3D model &amp; renders</h3>
-          <p>Placeholder: modelling, material studies and lobby renders for client review.</p>
-        </li>
-      </ol>
-    </section>
-
-    <section id="client" class="split">
-      <h2>Client &amp; location</h2>
-      <div>
-        <dl class="details">
-          <div><dt>Client</dt><dd>Sun Group</dd></div>
-          <div><dt>Project</dt><dd>Sun Elite Ha Long, office lobby</dd></div>
-          <div><dt>Location</dt><dd>Ha Long, Quảng Ninh, Vietnam</dd></div>
-          <div><dt>Year</dt><dd>[Year]</dd></div>
-          <div><dt>Scope</dt><dd>[Concept, 3D visualisation, …]</dd></div>
-          <div><dt>Collaborators</dt><dd>[Studio / fabricator]</dd></div>
-        </dl>
-        <div class="map-placeholder">Map placeholder</div>
-      </div>
-    </section>
-
-    <section id="gallery">
-      <h2>Gallery</h2>
-      <div class="gallery">
-        <button type="button" class="shot wide" data-full="assets/render-lobby.jpg">
-          <img src="assets/render-lobby.jpg" alt="Render of the sculpture in a sunlit lobby" loading="lazy">
-        </button>
-        <button type="button" class="shot wide" data-full="assets/render-staircase.jpg">
-          <img src="assets/render-staircase.jpg" alt="Render of the sculpture beside a spiral staircase, with a person for scale" loading="lazy">
-        </button>
-        <button type="button" class="shot" data-full="assets/layer-study.jpg">
-          <img src="assets/layer-study.jpg" alt="Study of the layered acrylic mountain slices" loading="lazy">
-        </button>
-        <button type="button" class="shot" data-full="assets/model-base.jpg">
-          <img src="assets/model-base.jpg" alt="3D model close-up of the base with the Sun Elite Ha Long lettering" loading="lazy">
-        </button>
-        <div class="shot empty">Image placeholder</div>
-        <div class="shot empty">Image placeholder</div>
-      </div>
-    </section>
-
-    <section id="contact" class="cta">
-      <h2>Planning a lobby, event or seasonal installation?</h2>
-      <p>Placeholder: a short line inviting studios and developers to get in touch.</p>
-      <a class="button" href="../../index.html#contact">Get in touch</a>
-    </section>
-  </main>
-
-  <dialog class="lightbox" id="lightbox">
-    <form method="dialog"><button class="lightbox-close" aria-label="Close">×</button></form>
-    <img alt="">
-  </dialog>
-
+<div class="head"><h2>IN THE LOBBY</h2><p>Warm wood makes the blue feel deeper and colder. The low base leaves the view open, so the peaks rise alone in the tall room. Blue and gold versions test two very different moods.</p></div>
+<div class="row "><img src="img/lobby-2.webp" width="1665" height="945" alt="Lobby view with blue light" loading="lazy" style="--r:1.7619"></div>
+<div class="row gap"><img src="img/lobby-1.webp" width="1667" height="943" alt="Lobby view, blue" loading="lazy" style="--r:1.7678"><img src="img/lobby-gold.webp" width="1704" height="923" alt="Lobby view, gold" loading="lazy" style="--r:1.8462"></div>
+<div class="row inset gap"><img src="img/render-staircase.webp" width="2000" height="889" alt="Lobby view with a person for scale" loading="lazy" style="--r:2.2497"></div>
+<div class="head"><h2>THE GLASS FRONT</h2><p>The office glass carries the same lines in a flatter form. Waves and contour lines run from one door to the next. Orange brings a little sunset into the sand-coloured hall.</p></div>
+<div class="row "><img src="img/front-1.webp" width="2000" height="1173" alt="Glass front in orange" loading="lazy" style="--r:1.7050"><img src="img/front-2.webp" width="1639" height="960" alt="Glass front in white" loading="lazy" style="--r:1.7073"></div>
+<div class="head"><h2>THE BUILT PIECE</h2><p>In the real lobby, the peaks are cut from deep blue layers. A white ribbon rises above them and frames the pearl. The drawing, the model and the finished piece share one clear outline.</p></div>
+<div class="row "><img src="img/built.webp" width="2000" height="1500" alt="The sculpture in the lobby" loading="lazy" style="--r:1.3333"></div>
+</main>
   <footer class="site-footer">© 2026 Chi Nghiem</footer>
-
-  <script>
-    // Gallery lightbox
-    const box = document.getElementById('lightbox');
-    document.querySelectorAll('[data-full]').forEach((b) =>
-      b.addEventListener('click', () => {
-        const img = box.querySelector('img');
-        img.src = b.dataset.full;
-        img.alt = b.querySelector('img').alt;
-        box.showModal();
-      }),
-    );
-    box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
-  </script>
+  <script src="../../nav.js"></script>
 </body>
 </html>

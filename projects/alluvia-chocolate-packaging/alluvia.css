@@ -1,0 +1,31 @@
+.alluvia { --paper: #FDF6E3; } .alluvia main section { border: 0; padding: 0; } .alluvia .head { color: #3D1C14; }
+.alluvia h1 small { display: block; margin-top: .5em; font-size: .5em; letter-spacing: .01em; color: #F3DDB0; }
+.alluvia .loose { --w2: calc(var(--w) * .92); rotate: -6deg; } .alluvia .loose:nth-of-type(2) { rotate: 6deg; } .alluvia .loose:nth-of-type(3) { rotate: 5deg; } .alluvia .loose:nth-of-type(4) { rotate: -5deg; }
+.logos { display: grid; grid-template-columns: repeat(3, 1fr); } .logos span { display: grid; place-items: center; aspect-ratio: 4 / 3; } .logos img { width: 74%; height: auto; }
+/* the four bars */
+.alluvia .dark { margin-top: clamp(56px, 7vw, 110px); padding-bottom: clamp(56px, 7vw, 110px); background: #2A0F0B; } .alluvia .dark .head { color: #F3DDB0; }
+.bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(14px, 3vw, 48px); max-width: 1320px; margin: 0 auto; padding: 0 clamp(16px, 5vw, 80px); }
+.bar { border: 0; padding: 0; background: none; color: #F3DDB0; cursor: pointer; perspective: 1400px; text-align: center; }
+.bar b { display: block; margin-top: 22px; font: 400 clamp(18px, 1.7vw, 25px) var(--serif2); } .bar small { font: 400 15px var(--sans); color: #C9A98A; }
+.both { position: relative; display: block; aspect-ratio: 945 / 1650; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.4, .1, .2, 1); } .bar:hover .both { transform: rotateY(-14deg) rotateX(3deg); }
+.bar[aria-pressed=true] .both { transform: rotateY(180deg); } .bar[aria-pressed=true]:hover .both { transform: rotateY(166deg) rotateX(3deg); }
+.both img { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 2px; } .both .rear { transform: rotateY(180deg); }
+.bar:focus-visible { outline: 2px solid #F6A01C; outline-offset: 10px; }
+/* sheets that fold */
+.foldable { overflow: hidden; } .foldable.box { margin-top: clamp(56px, 7vw, 110px); background: #F6A01C; } .foldable.bag { background: #C25B31; } .alluvia .bag .head { color: #FFF3DA; }
+.stage { position: relative; height: min(76svh, 860px); perspective: 2400px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .stage.held { cursor: grabbing; }
+.world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; } .panel { position: absolute; transform-style: preserve-3d; }
+.panel > i { outline: 1px solid transparent; position: absolute; inset: 0; background-repeat: no-repeat; backface-visibility: hidden; -webkit-backface-visibility: hidden; } .panel > .in { transform: rotateY(180deg); }
+.dials { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px 44px; padding: 12px 20px clamp(40px, 5vw, 72px); color: #3D1C14; font: 400 19px var(--serif2); } .bag .dials { color: #FFF3DA; }
+.dials label { display: flex; align-items: center; gap: 14px; } .dials input { width: min(44vw, 300px); height: 32px; accent-color: #3D1C14; cursor: ew-resize; } .bag .dials input { accent-color: #FFF3DA; }
+.dials div { display: flex; gap: 8px; } .dials button { min-height: 42px; padding: 0 20px; border: 1.5px solid currentColor; border-radius: 99px; background: none; color: inherit; font: inherit; cursor: pointer; } .box .dials button[aria-pressed=true] { background: #3D1C14; color: #FDF6E3; } .bag .dials button[aria-pressed=true] { background: #FFF3DA; color: #8A3515; }
+.alluvia .finale { display: grid; grid-template-columns: .8fr 1fr 1.15fr; align-items: center; gap: clamp(24px, 4.5vw, 80px); min-height: 100svh; padding: clamp(40px, 6vw, 96px) clamp(20px, 6vw, 110px); background: #35130D; color: #F3DDB0; }
+.finale img { display: block; width: 100%; height: auto; max-height: 86svh; object-fit: contain; } .finale h2 { font: 400 clamp(25px, 2.86vw, 46px)/1.15 var(--serif2); letter-spacing: .025em; } .finale p { margin-top: clamp(12px, 1.3vw, 20px); font: 400 clamp(17px, 1.4vw, 22px)/1.5 var(--serif2); text-wrap: pretty; }
+.alluvia .site-footer { margin-top: 0; }
+@media (max-width: 820px) {
+  .bars { grid-template-columns: 1fr 1fr; gap: 34px 20px; } .logos { grid-template-columns: 1fr; } .logos span { aspect-ratio: 2; } .logos img { width: 60%; }
+  .stage { height: 62svh; } .alluvia .finale { grid-template-columns: 1fr; text-align: center; } .finale .mock { display: none; }
+  .row.five > * { flex: 1 1 calc(33% - 6px); }
+}
+@media (max-aspect-ratio: 1/1) { .alluvia .lead h1 { font-size: min(7cqw, 4.2cqh); } }
+@media (prefers-reduced-motion: reduce) { .both { transition: none; } }

@@ -1,0 +1,44 @@
+/* Shared rough layout for the project pages, same format as Miss Peregrine. */
+.case { --paper: #F7F1DC; --serif2: "EB Garamond", Georgia, serif; background: var(--paper); overflow-x: clip; }
+.case main { max-width: none; padding: 0; }
+.case .head { padding: clamp(56px, 7.5vw, 120px) 24px clamp(32px, 4vw, 64px); text-align: center; color: #24401F; }
+.case .head h2, .case h1 { font-family: var(--serif2); font-weight: 400; letter-spacing: .025em; text-wrap: balance; }
+.case .head h2 { font-size: clamp(25px, 2.86vw, 46px); line-height: 1.15; }
+.case .head p { margin: clamp(14px, 1.4vw, 22px) auto 0; max-width: 44em; font: 400 clamp(17px, 1.4vw, 22px)/1.5 var(--serif2); text-wrap: pretty; }
+/* one-screen header */
+.screen { position: relative; height: 100svh; min-height: 440px; overflow: hidden; container-type: size; background: var(--bg); }
+.lead { position: absolute; left: 50%; top: 52%; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.key { display: block; height: min(60cqh, 42cqw / var(--r)); width: auto; aspect-ratio: var(--r); max-width: none; }
+.key.card { box-shadow: 0 2px 4px rgba(40, 20, 8, .3), 0 8px 14px rgba(40, 20, 8, .2); }
+.case h1 { margin-top: 3.4cqh; font-size: min(3.2cqw, 5.6cqh); line-height: 1.15; }
+.lead h1:only-child { margin: 0; font-size: min(6.4cqw, 11cqh); }
+.loose { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * min(1cqw, 1.75cqh)); max-width: none; height: auto; translate: -50% -50%; filter: drop-shadow(0 1px 1.5px rgba(20, 20, 10, .36)); }
+.photo .full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo::after { content: ""; position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, rgba(10, 10, 8, .62)); }
+.photo .loose { z-index: 1; top: auto; bottom: 5cqh; translate: -50% 0; }
+.photo h1 { position: absolute; z-index: 1; left: 0; right: 0; bottom: 7cqh; margin: 0; padding: 0 24px; text-align: center; font-size: min(4.2cqw, 7.4cqh); }
+/* pictures */
+.row { display: flex; gap: 12px; } .row.inset { padding: 0 clamp(12px, 5vw, 80px); } .row.gap { margin-top: 12px; }
+.row > * { flex: var(--r) 1 0; min-width: 0; width: 0; height: auto; aspect-ratio: var(--r); display: block; }
+.row.inset.gap { justify-content: center; }
+.case .viewer { padding: 0; border: 0; }
+.solo { padding: 0 24px clamp(48px, 6vw, 96px); } .solo img { display: block; width: min(100%, 760px); height: auto; margin: 0 auto; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); } .tiles:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); }
+.tiles span { position: relative; aspect-ratio: 4 / 3; } .tiles img { position: absolute; inset: 19% 24%; width: 52%; height: 62%; object-fit: contain; }
+.cast { display: flex; justify-content: center; align-items: flex-end; gap: 3vw; padding: clamp(32px, 5vw, 80px) 5vw; } .cast img { flex: 0 1 auto; min-width: 0; height: auto; width: calc(var(--r) * 21vw); filter: drop-shadow(0 1px 1.5px rgba(20, 20, 10, .36)); }
+.need { padding: 0 clamp(12px, 5vw, 80px); } .need + .need { margin-top: 12px; }
+.empty { display: grid !important; place-content: center; text-align: center; gap: 4px; border: 2px dashed #b3a67c; color: #5f5638; font-size: 15px; } .empty b { font-weight: 600; }
+.case .site-footer { margin-top: clamp(48px, 6vw, 96px); border-top: 0; text-align: center; }
+@media (max-width: 700px) {
+  .case .gui-host { display: none; }
+  .row, .row.gap { gap: 8px; } .row.gap { margin-top: 8px; }
+  .row:has(> :nth-child(4)) { flex-wrap: wrap; } .row:has(> :nth-child(4)) > * { flex: 1 1 calc(50% - 4px); }
+  .tiles, .tiles:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; } .tiles span { aspect-ratio: 1; }
+  .cast { flex-wrap: wrap; } .cast img { width: calc(var(--r) * 40vw); }
+  .need { flex-wrap: wrap; } .empty { flex-basis: 40%; }
+}
+@media (max-aspect-ratio: 1/1) {
+  .screen .loose { left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); width: calc(var(--pw) * min(1cqw, .55cqh)); }
+  .screen.photo .loose { top: auto; bottom: 21cqh; }
+  .lead { top: 51%; width: 92%; } .key { height: min(38cqh, 62cqw / var(--r)); } .key.card { height: 33cqh; } .case h1 { font-size: min(7cqw, 4.2cqh); } .lead h1:only-child { font-size: 9cqw; } .photo h1 { font-size: 7.4cqw; }
+}

@@ -1,8 +1,8 @@
 // The Time Loop: the rules, with no drawing code, so whole games can be tested.
 export const SEATS = ['emma', 'jacob', 'peregrine', 'golan'];
-export const NAME = { emma: 'Emma', jacob: 'Jacob', peregrine: 'Miss Peregrine', golan: 'Dr. Golan' };
+export const NAME = { emma: 'Emma', jacob: 'Jacob', peregrine: 'Cô Peregrine', golan: 'Bác sĩ Golan' };
 export const PLANTS = ['bush', 'small', 'big'];                       // the board's rim: orange, green, magenta
-export const PLANT_NAME = { bush: 'bush', small: 'small tree', big: 'big tree' };
+export const PLANT_NAME = { bush: 'bụi cây', small: 'cây nhỏ', big: 'cây lớn' };
 export const plantAt = h => PLANTS[(h - 1) % 3];
 // The spinner, clockwise from the top, in the colours Chi gave it.
 export const WHEEL = [

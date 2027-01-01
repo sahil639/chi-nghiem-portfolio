@@ -165,11 +165,14 @@ function drawRig(r, fx, want) { for (const q of r.parts) if (!q.sprite && !q.hid
 function sprite(r, name, x, y, a, s, alpha) { const q = r.parts.find(q => q.name === name), [bx, by, w, h] = q.box, cx = bx + w / 2, cy = by + h / 2, o = new Float32Array(q.v.length * 2), c = cos(a) * s, n = sin(a) * s; q.v.forEach((v, i) => { const X = v[0] - cx, Y = v[1] - cy; o[i * 2] = x + X * c - Y * n; o[i * 2 + 1] = y + X * n + Y * c; }); mesh(q, o, q.val, alpha); }
 
 /* ---------- stage ---------- */
-const ORDER = ['emma', 'jacob', 'golan', 'peregrine'], STAR = Object.fromEntries(ORDER.map(k => [k, Object.keys(CAST[k].moves)[0]])), ALL = [40, 10, 2035, 1360];
-const DROP = { emma: 0, jacob: 33, golan: 172, peregrine: 178 }, SHIFT = { emma: -45, jacob: -45, golan: 0, peregrine: 0 };
+const ORDER = ['emma', 'jacob', 'golan', 'peregrine'], STAR = Object.fromEntries(ORDER.map(k => [k, Object.keys(CAST[k].moves)[0]])), ALL = [0, 0, 2840, 1440];
+const BOX = { emma: [295, 420, 635, 1343], jacob: [526, 334, 992, 1310], peregrine: [875, 387, 1263, 1165], golan: [1150, 187, 1962, 1171] };   // the drawing itself: left, top, right, ground
+const WIDE = { emma: { x: 225, y: 1400, s: 1 }, jacob: { x: 635, y: 1400, s: 1 }, peregrine: { x: 1165, y: 1400, s: 1.15 }, golan: { x: 1670, y: 1400, s: 1.32 } };
+const TALL = { emma: { x: 170, y: 1360, s: 1 }, jacob: { x: 545, y: 1360, s: 1 }, peregrine: { x: 1036, y: 1360, s: 1.15 }, golan: { x: 214, y: 2710, s: 1.32 } };
+let at = WIDE;
 let S = 1, DX = 0, DY = 0, who = 'all', showBones = false, clock = 0, paused = false; const V = [...ALL];
 const act = Object.fromEntries(ORDER.map((k, i) => [k, { cur: 'Idle', T: i * 1.3, from: null, mix: 1, last: { ...CAST[k].rest } }])), shown = () => who === 'all' ? ORDER : [who];
-function size() { const r = $('stage').getBoundingClientRect(), d = max(2, min(devicePixelRatio || 1, 3)); for (const c of [cv, ov]) { c.width = max(1, r.width * d); c.height = max(1, r.height * d); } }
+function size() { const r = $('stage').getBoundingClientRect(), d = min(devicePixelRatio || 1, 2); for (const c of [cv, ov]) { c.width = max(1, r.width * d); c.height = max(1, r.height * d); } }
 function camera(k) { const v = who === 'all' ? ALL : CAST[who].view; for (let i = 0; i < 4; i++) V[i] += (v[i] - V[i]) * k; S = min(cv.width / (V[2] - V[0]), cv.height / (V[3] - V[1])); DX = cv.width / 2 - (V[0] + V[2]) / 2 * S; DY = cv.height / 2 - (V[1] + V[3]) / 2 * S; }
 function play(k, n) { const a = act[k]; if (!CAST[k].moves[n]) return; const w = (a.last.wrot || 0) % TAU; a.from = { ...a.last }; if ('wrot' in a.from) a.from.wrot = w > PI ? w - TAU : w; a.mix = 0; a.cur = n; a.T = 0; ui(); }
 function step(dt) {
@@ -178,7 +181,7 @@ function step(dt) {
 }
 function draw() {
   gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform4f(uC, 2 * S / cv.width, -2 * S / cv.height, 2 * DX / cv.width - 1, 1 - 2 * DY / cv.height);
-  for (const k of shown()) { const C = CAST[k], p = act[k].last; gl.uniform4f(uC, 2 * S / cv.width, -2 * S / cv.height, 2 * (DX + SHIFT[k] * S) / cv.width - 1, 1 - 2 * (DY + DROP[k] * S) / cv.height); C.place ? C.place(p, clock) : R[k].skin(); C.draw ? C.draw(p, clock) : drawRig(R[k]); }
+  for (const k of shown()) { const C = CAST[k], p = act[k].last, q = at[k], b = BOX[k], z = S * q.s; gl.uniform4f(uC, 2 * z / cv.width, -2 * z / cv.height, 2 * (DX + S * (q.x - b[0] * q.s)) / cv.width - 1, 1 - 2 * (DY + S * (q.y - b[3] * q.s)) / cv.height); C.place ? C.place(p, clock) : R[k].skin(); C.draw ? C.draw(p, clock) : drawRig(R[k]); }
   o2.clearRect(0, 0, ov.width, ov.height); if (!showBones) return;
   for (const k of shown()) for (const r of k === 'peregrine' ? [act[k].last.tw > .5 ? R.bird : R.peregrine] : [R[k]]) { const [s, ox, oy] = r.place, J = i => { const [x, y] = r.at(i, r.bones[i].x, r.bones[i].y); return [(x * s + ox) * S + DX, (y * s + oy) * S + DY]; };
     r.bones.forEach((b, i) => { if (b.p < 0 || /^(up|lo)\d/.test(b.n) || (b.n[0] === 'f' && k === 'emma' && !/^(foot|farm)/.test(b.n) && act.emma.last.fire < .2) || (/^(beam|shard)$/.test(b.n) && act.jacob.last.beam < .1)) return; const [x, y] = J(i), [X, Y] = J(b.p), l = hypot(x - X, y - Y) || 1, nx = -(y - Y) / l * 5 * S, ny = (x - X) / l * 5 * S, mx = X + (x - X) * .15, my = Y + (y - Y) * .15; o2.fillStyle = 'rgba(240,120,50,.55)'; o2.strokeStyle = '#fff'; o2.lineWidth = 1.2; if (r.bones[b.p].n !== 'root') { o2.beginPath(); o2.moveTo(X, Y); o2.lineTo(mx + nx, my + ny); o2.lineTo(x, y); o2.lineTo(mx - nx, my - ny); o2.closePath(); o2.fill(); o2.stroke(); } o2.fillStyle = '#d0632d'; o2.beginPath(); o2.arc(x, y, 4 * S, 0, TAU); o2.fill(); o2.stroke(); }); }
@@ -189,16 +192,20 @@ const stage = $('stage'), calm = matchMedia('(prefers-reduced-motion: reduce)').
 const pc = (v, a, b) => (100 * (v - a) / (b - a)).toFixed(2) + '%';
 let wait = 1.2, next = 0, seen = false, shownYet = false, prev = 0, acc = 0;
 for (const k of turn) {
-  const h = CAST[k].hit, b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', CAST[k].title + ': ' + STAR[k].toLowerCase());
-  b.style.cssText = `left:${pc(h[0] + SHIFT[k], ALL[0], ALL[2])};top:${pc(h[1] + DROP[k], ALL[1], ALL[3])};width:${pc(h[2] - h[0], 0, ALL[2] - ALL[0])};height:${pc(h[3] - h[1], 0, ALL[3] - ALL[1])}`;
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', CAST[k].title + ': ' + STAR[k].toLowerCase());
   b.onclick = () => { play(k, STAR[k]); wait = CAST[k].moves[STAR[k]].len + 3; next = turn.indexOf(k) + 1; }; stage.append(b);
 }
-size(); camera(1); for (let i = 0; i < 240; i++) step(1 / 120);
-new ResizeObserver(() => { size(); camera(1); if (ready === total) draw(); }).observe(stage);
+function arrange() {                                    // one row on a wide screen, two on a phone
+  const tall = stage.clientHeight > stage.clientWidth; at = tall ? TALL : WIDE; ALL.splice(0, 4, 0, 0, tall ? 1500 : 2840, tall ? 2752 : 1440);
+  for (const b of stage.querySelectorAll('button')) { const k = b.dataset.k, q = at[k], [x0, y0, x1, y1] = BOX[k]; b.style.cssText = `left:${pc(q.x, 0, ALL[2])};top:${pc(q.y - (y1 - y0) * q.s, 0, ALL[3])};width:${pc((x1 - x0) * q.s, 0, ALL[2])};height:${pc((y1 - y0) * q.s, 0, ALL[3])}`; }
+  size(); camera(1);
+}
+arrange(); for (let i = 0; i < 240; i++) step(1 / 120);
+new ResizeObserver(() => { arrange(); if (ready === total) draw(); }).observe(stage);
 new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }, { threshold: .15 }).observe(stage);
 requestAnimationFrame(function loop(now) {
   requestAnimationFrame(loop); const d = min(.05, (now - prev) / 1000 || 0); prev = now; if (ready !== total) return;
-  if (!shownYet) { shownYet = true; draw(); stage.classList.add('ready'); $('Characters still').style.opacity = 0; }
+  if (!shownYet) { shownYet = true; draw(); stage.classList.add('ready'); }
   if (!seen || (calm && ORDER.every(k => act[k].cur === 'Idle' && act[k].mix >= 1))) return;
   if (!calm && (wait -= d) < 0) { const k = turn[next++ % 4]; play(k, STAR[k]); wait = CAST[k].moves[STAR[k]].len + 1.5; }   // they take turns
   acc += d; while (acc >= 1 / 120) { step(1 / 120); acc -= 1 / 120; } draw();
