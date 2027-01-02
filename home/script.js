@@ -33,6 +33,19 @@ feed.onpointerenter=e=>pill.classList.toggle('on',e.pointerType==='mouse');feed.
 
 addEventListener('scroll',near,{passive:true});addEventListener('resize',()=>{size();near()});size();near();document.fonts.ready.then(size);
 
-/* Nyota only runs while on screen. Chrome can claim the Safari file but show it on black, so only Safari gets it */
+/* Nyota draws while she is on screen. Chrome can claim the Safari file but show it on black, so only Safari gets it */
 const ny=$('.nyota video');if(!(/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)||/iPhone|iPad/.test(navigator.userAgent))){ny.querySelector('source').remove();ny.load()}
-if(!calm)new IntersectionObserver(e=>e[0].isIntersecting?ny.play().catch(()=>{}):ny.pause(),{rootMargin:'200px'}).observe(ny);
+/* her eyes, and the cat's, follow the cursor. Picture rows: open without pupils, all pupil, half shut, shut.
+   The maps say where a point on each eye sits in the film. Nobody moving? Then both look at the drawing */
+const EY={"boxes":[[255,246,531,374],[771,409,897,467]],"map":{"nL":[[473.1898,-3.5049,-0.5912,0.6436,49.5725,0.1823,-0.4686,-2.71,0.4201,-0.9004],[314.0341,-46.3216,-1.4225,1.593,-10.3214,1.0395,-0.0947,-2.836,0.2804,-0.3286]],"nR":[[304.6556,-0.834,1.2586,-1.516,43.8772,0.5668,-0.5116,4.4806,-0.508,-1.0866],[318.2551,-46.2038,-1.4464,1.6126,7.9453,-1.1397,0.1192,-2.989,0.2973,0.3732]],"cL":[[867.4292,0.6508,2.5207,0.0026,21.0181,0.0427,-0.0815,2.5542,0.0027,-0.0825],[447.1285,-20.05,-4.5393,0.0734,1.9365,-0.0294,-0.0159,-4.4964,0.0726,-0.016]],"cR":[[796.5051,0.5069,2.7794,0.0038,20.7824,0.0417,-0.0796,2.8126,0.0039,-0.0806],[440.5946,-19.9501,-4.4885,0.0727,1.9148,-0.0292,-0.0157,-4.4461,0.0719,-0.0157]]},"row":128};
+if(!calm){const cv=$('.nyota canvas'),g=cv.getContext('2d'),tmp=document.createElement('canvas'),o=tmp.getContext('2d'),pic=new Image();tmp.width=1080;tmp.height=810;pic.src='home/img/nyota-eyes.webp';
+  const who=[{b:EY.boxes[0],sx:0,at:[393,310],idle:[.12,-1],maps:['nL','nR'],r:[1.27,1.27],go:.82,lim:1.1,x:.12,y:-1},{b:EY.boxes[1],sx:EY.boxes[0][2]-EY.boxes[0][0],at:[834,438],idle:[-1,-.45],maps:['cL','cR'],r:[.435,.53],go:.36,lim:.86,x:-1,y:-.45}];
+  const spot=(m,x,y)=>m.map(c=>{let s=0,k=0;for(let i=0;i<4;i++)for(let j=0;j<4-i;j++)s+=c[k++]*x**i*y**j;return s});
+  let mouse=null,seen=-1e9,on=false,blink=performance.now()+2500,raf=0;
+  const see=e=>{const p=e.touches?e.touches[0]:e;if(p){mouse=[p.clientX,p.clientY];seen=performance.now()}};addEventListener('pointermove',see,{passive:true});addEventListener('touchmove',see,{passive:true});addEventListener('pointerdown',see,{passive:true});document.documentElement.addEventListener('pointerleave',()=>seen=-1e9);
+  const tick=now=>{raf=on?requestAnimationFrame(tick):0;if(!pic.naturalWidth)return;const R=cv.getBoundingClientRect(),k=R.width/1080,live=mouse&&now-seen<5000;g.clearRect(0,0,1080,810);
+    let lid=0;const d=now-blink;if(d>0){lid=d<50||d>150?2:3;if(d>200){lid=0;blink=now+2200+Math.random()*3600}}
+    who.forEach((w,n)=>{let [tx,ty]=w.idle;if(live){const dx=mouse[0]-R.left-w.at[0]*k,dy=mouse[1]-R.top-w.at[1]*k,l=Math.hypot(dx,dy)+70*k;tx=dx/l;ty=-dy/l}w.x+=(tx-w.x)*.16;w.y+=(ty-w.y)*.16;
+      const [x0,y0,x1,y1]=w.b,W=x1-x0,H=y1-y0,put=(c,row)=>c.drawImage(pic,w.sx,row*EY.row,W,H,x0,y0,W,H);if(!n&&lid)return put(g,lid);put(g,0);
+      o.clearRect(x0,y0,W,H);o.globalCompositeOperation='source-over';o.beginPath();w.maps.forEach(m=>{for(let i=0;i<=56;i++){const a=i/56*2*Math.PI;let x=w.x*w.go+w.r[0]*Math.cos(a),y=w.y*w.go+w.r[1]*Math.sin(a);const l=Math.hypot(x,y);if(l>w.lim){x*=w.lim/l;y*=w.lim/l}const p=spot(EY.map[m],x,y);i?o.lineTo(...p):o.moveTo(...p)}o.closePath()});o.fillStyle='#000';o.fill();o.globalCompositeOperation='source-in';put(o,1);g.drawImage(tmp,x0,y0,W,H,x0,y0,W,H)})};
+  new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on){ny.play().catch(()=>{});raf||=requestAnimationFrame(tick)}else ny.pause()},{rootMargin:'200px'}).observe(ny)}
