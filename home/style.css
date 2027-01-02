@@ -47,7 +47,7 @@ section{position:relative}
 .title{display:grid;grid-template-columns:855fr 505fr;gap:var(--g);padding:clamp(90px,10vw,160px) var(--m) clamp(40px,5vw,80px);align-items:end;scroll-margin-top:0} .title p{color:var(--soft);max-width:19em}
 sup{display:inline-block;vertical-align:top;margin:.1em 0 0 .25em;border:2px solid var(--ink);border-radius:99px;padding:5px 14px;font-size:clamp(17px,1.6vw,24px);line-height:1.1;letter-spacing:0}
 .show{display:grid;gap:clamp(40px,4vw,70px) var(--g);padding:0 var(--m) clamp(50px,6vw,100px);align-items:start} .a{grid-template-columns:855fr 505fr} .b{grid-template-columns:505fr 855fr} .d{grid-template-columns:7fr 5fr} .e{grid-template-columns:5fr 7fr}
-.d .pic,.e .pic{aspect-ratio:1.22} .d .low .pic,.e .low .pic{aspect-ratio:.84} .d,.e{padding-bottom:clamp(60px,7vw,120px)}
+.g .pic{aspect-ratio:2} .g{padding-bottom:clamp(60px,7vw,120px)} .d .pic,.e .pic{aspect-ratio:1.22} .d .low .pic,.e .low .pic{aspect-ratio:.84} .d,.e{padding-bottom:clamp(60px,7vw,120px)}
 .wait em{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#fff;font-style:normal;font-weight:620;font-size:clamp(20px,2vw,30px)}
 .low{margin-top:clamp(0px,6vw,100px)}
 .card{display:block;min-width:0} .pic{display:block;position:relative;overflow:hidden;border-radius:var(--r);background:#e9e6e1} .pic img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--out)} .pic .in{object-fit:contain;padding:11%} .card:hover .pic>img:only-child{transform:scale(1.045)}
@@ -62,7 +62,7 @@ sup{display:inline-block;vertical-align:top;margin:.1em 0 0 .25em;border:2px sol
 .drag{position:fixed;z-index:40;left:0;top:0;padding:13px 20px;border-radius:99px;background:#fff;box-shadow:0 4px 18px rgba(30,20,10,.14);font-size:15px;font-weight:620;pointer-events:none;opacity:0;transition:opacity .2s} .drag.on{opacity:1}
 
 .ask{display:grid;grid-template-columns:5fr 6fr;gap:40px;align-items:center;min-height:100vh;padding:60px var(--m) 120px} .ask p{margin:26px 0;color:var(--soft)}
-.nyota video{display:block;width:100%;height:auto}.nyota{position:relative}.nyota canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.nyota video{display:block;width:100%;height:auto}.nyota{position:relative;width:114%;margin-left:-14%}.nyota canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.nyota .wave{position:absolute;inset:0;height:100%;visibility:hidden}.nyota.up .wave{visibility:visible}.nyota.up video:first-child{visibility:hidden}.nyota button{position:absolute;left:34%;top:14%;width:40%;height:68%;padding:0;border:0;border-radius:40%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.nyota button:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 
 footer{position:sticky;bottom:0;z-index:0;margin-top:-18px;padding:78px var(--m) 24px;background:#b51f2e;color:#fff;overflow:hidden}
 .foot{display:grid;grid-template-columns:505fr 330fr 505fr;gap:var(--g);margin-bottom:clamp(50px,7vw,110px)} .foot p{max-width:22em} .foot li{line-height:1.5} .foot b{font-weight:680} .foot a:hover{text-decoration:underline;text-underline-offset:4px} .two{columns:2} .two li:first-child{column-span:all}
@@ -74,6 +74,6 @@ footer .word{color:#f7a8ba;padding-bottom:.12em} footer small{font-size:15px;col
   .duo,.title,.a,.b,.d,.e,.ask,.foot{grid-template-columns:1fr} .duo-label{margin-bottom:14px} .duo-label:nth-of-type(1){order:1} .wipe.small{order:2} .duo-label:nth-of-type(2){order:3}
   .title{gap:22px} .low{margin-top:0} .d .low .pic,.e .low .pic{aspect-ratio:1} .b .low,.a .low{width:84%;justify-self:end}
   .fall .intro{left:var(--m);width:auto;right:20%} .book .intro{width:auto;margin-left:var(--m)}
-  .ask{padding:100px var(--m) 130px} footer{position:relative}
+  .ask{padding:100px var(--m) 130px} .nyota{width:calc(100% + 2*var(--m));margin-left:calc(-1*var(--m))} footer{position:relative}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto} .over,.aura i{animation:none} .over{clip-path:inset(0 0 0 50%)} .pic img,.pops img,.dock,.mark{transition:none}}
